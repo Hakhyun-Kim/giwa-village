@@ -138,7 +138,7 @@ export default function DungeonDialog() {
 
   return (
     <div className="gift-overlay" onClick={close}>
-      <div role="dialog" aria-modal="true" className="gift-modal" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label="백층 던전" className="gift-modal" onClick={(e) => e.stopPropagation()}>
         <div className="gift-emoji">⚔</div>
         <div className="gift-title">백층 던전</div>
 

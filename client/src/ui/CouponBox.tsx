@@ -119,7 +119,7 @@ export default function CouponBox() {
 
   return (
     <div className="gift-overlay" onClick={close}>
-      <div role="dialog" aria-modal="true" className="gift-modal" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label="내 쿠폰함" className="gift-modal" onClick={(e) => e.stopPropagation()}>
         <div className="gift-emoji">🎫</div>
         <div className="gift-title">내 쿠폰함</div>
         <div className="gift-sub">

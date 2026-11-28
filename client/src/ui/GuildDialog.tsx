@@ -45,7 +45,7 @@ export default function GuildDialog() {
 
   return (
     <div className="gift-overlay" onClick={close}>
-      <div role="dialog" aria-modal="true" className="gift-modal guild-modal" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={myGuild ? myGuild.name : "길드"} className="gift-modal guild-modal" onClick={(e) => e.stopPropagation()}>
         <div className="gift-emoji">{myGuild?.emblem ?? "🏯"}</div>
         <div className="gift-title">{myGuild ? myGuild.name : "길드"}</div>
 

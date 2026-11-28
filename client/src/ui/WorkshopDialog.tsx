@@ -169,7 +169,7 @@ export default function WorkshopDialog() {
 
   return (
     <div className="gift-overlay" onClick={close}>
-      <div role="dialog" aria-modal="true" className="gift-modal guild-modal" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label="문양 공방" className="gift-modal guild-modal" onClick={(e) => e.stopPropagation()}>
         <div className="gift-emoji">🎨</div>
         <div className="gift-title">문양 공방</div>
         <div className="gift-sub">

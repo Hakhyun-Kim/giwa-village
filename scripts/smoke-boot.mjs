@@ -698,6 +698,9 @@ try {
   // 노점 열기 — 소수점 아래 19자리 가격은 체인에서 0 wei(공짜 상품)가 된다. 전송 전에 사람 말로 막는다
   await cp.evaluate(() => window.__giwa.state().setStallOpenDialog(true));
   await cp.waitForSelector(".gift-modal", { timeout: 5000 });
+  // 창에 이름이 있어야 화면 읽기 프로그램이 "노점 열기 대화 상자"라고 읽는다
+  const dialogNamed = await cp.getByRole("dialog", { name: "노점 열기" }).count();
+  must(dialogNamed === 1, `노점 열기 창이 이름으로 잡힌다 (${dialogNamed}개)`);
   await cp.getByLabel("노점 이름").fill("스모크 노점");
   await cp.locator(".stall-good-pick").first().click();
   await cp.locator(".stall-good-price").first().fill("0.0000000000000000001");

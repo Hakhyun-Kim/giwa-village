@@ -1187,6 +1187,19 @@ it("창의 입력칸마다 이름이 있다 (aria-label 이나 <label> — 자�
   ok(bad.length === 0, `이름 없는 입력칸: ${bad.join(", ")}`);
 });
 
+it("창(role=\"dialog\")마다 이름이 있다 — 화면 읽기 프로그램이 \"대화 상자\"만 읽고 무슨 창인지 말하지 못하면 안 된다", () => {
+  const bad = [];
+  for (const dir of [path.join(ROOT, "client", "src", "ui"), path.join(ROOT, "client", "src")]) {
+    for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".tsx"))) {
+      const src = fs.readFileSync(path.join(dir, f), "utf8");
+      for (const m of src.matchAll(/<\w+\b[^<]*?role="(?:alert)?dialog"[^<]*?>/g)) {
+        if (!/aria-label(?:ledby)?=/.test(m[0])) bad.push(`${f}:${src.slice(0, m.index).split("\n").length}`);
+      }
+    }
+  }
+  ok(bad.length === 0, `이름 없는 창: ${bad.join(", ")}`);
+});
+
 const ethAmount = await import(pathToFileURL(path.join(ROOT, "client", "src", "chain", "ethAmount.ts")).href);
 
 it("칸에 적은 ETH 금액 — 지수 표기 · 19자리 소수(0 wei) · 0 · 상한을 사람 말로 막고, 정상 값은 viem 과 같은 wei", () => {
