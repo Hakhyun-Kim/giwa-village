@@ -57,6 +57,13 @@ export default function Player() {
     const dialogOpen = () => !!document.querySelector(".gift-overlay");
     const down = (e: KeyboardEvent) => {
       if (isTyping()) return;
+      // Ctrl · ⌘ · Alt 를 쥔 키는 브라우저의 것이다(새로고침 Ctrl+R · 찾기 Ctrl+F · 탭 닫기 ⌘W).
+      // 전에는 그 R 이 도깨비 타격 전송(가스)을, F 가 던전 창을 먼저 내보냈다. 또 맥은 ⌘ 를 쥔 동안
+      // 다른 키의 keyup 을 주지 않아 ⌘+W 뒤에 아바타가 혼자 계속 걸었다 — 쥐는 순간 걸음도 놓는다.
+      if (e.ctrlKey || e.metaKey || e.altKey) {
+        keys.current.clear();
+        return;
+      }
       keys.current.add(e.code);
       if (e.repeat || dialogOpen()) return;
       if (e.code === "KeyF" && interactWorld()) return;

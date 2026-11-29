@@ -477,6 +477,23 @@ try {
   const emoteAfter = await emoteAt();
   must(behind === emoteBefore && emoteAfter > emoteBefore, `창이 떠 있으면 E 가 창 뒤로 새지 않고, 닫으면 다시 인사한다 (창 뒤 ${behind !== emoteBefore ? "샘" : "막힘"} · 닫은 뒤 ${emoteAfter > emoteBefore ? "인사" : "없음"})`);
 
+  // Ctrl · ⌘ 를 쥔 키는 브라우저의 단축키다 — 인사 · 걸음이 마을로 새지 않는다
+  const emoteCtrl = await emoteAt();
+  await page.keyboard.press("Control+KeyE");
+  await page.keyboard.press("Meta+KeyE");
+  await wait(300);
+  const emoteCtrlAfter = await emoteAt();
+  const posBefore = await page.evaluate(() => window.__giwa.pos());
+  await page.keyboard.down("Meta");
+  await page.keyboard.down("KeyD");
+  await wait(600);
+  await page.keyboard.up("KeyD");
+  await page.keyboard.up("Meta");
+  const posAfter = await page.evaluate(() => window.__giwa.pos());
+  const drift = Math.hypot(posAfter.x - posBefore.x, posAfter.z - posBefore.z);
+  must(emoteCtrlAfter === emoteCtrl && drift < 0.05,
+    `Ctrl · ⌘ 단축키는 마을에 닿지 않는다 (인사 ${emoteCtrlAfter === emoteCtrl ? "막힘" : "샘"} · 걸음 ${drift.toFixed(2)}m)`);
+
   // 온보딩 뒤 오늘의 부탁 — KST 날짜마다 세 무료 행동 중 하나만 고른다.
   await page.evaluate(() => {
     localStorage.setItem("giwa-quest-step", "900");
