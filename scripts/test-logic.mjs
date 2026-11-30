@@ -1200,6 +1200,7 @@ it("창(role=\"dialog\")마다 이름이 있다 — 화면 읽기 프로그램�
   ok(bad.length === 0, `이름 없는 창: ${bad.join(", ")}`);
 });
 
+const gaekjuBook = await import(pathToFileURL(path.join(ROOT, "client", "src", "ledger", "escrowBook.ts")).href);
 const ethAmount = await import(pathToFileURL(path.join(ROOT, "client", "src", "chain", "ethAmount.ts")).href);
 
 it("칸에 적은 ETH 금액 — 지수 표기 · 19자리 소수(0 wei) · 0 · 상한을 사람 말로 막고, 정상 값은 viem 과 같은 wei", () => {
@@ -1236,6 +1237,21 @@ it("문양 판매가 — 0 은 무료 배포로 받고, 19자리 소수가 무�
   if (!ethAmount.parseEthInput("0").error) bad.push("allowZero 없이 0 이 통과합니다");
   const src = fs.readFileSync(path.join(ROOT, "client", "src", "ui", "WorkshopDialog.tsx"), "utf8");
   if (!/parseEthInput\(.*, true\)/.test(src)) bad.push("WorkshopDialog 가 판매가를 parseEthInput 으로 따지지 않습니다");
+  ok(bad.length === 0, bad.join("\n     "));
+});
+
+it("판매 장부 — 아직 정산할 수 없는 판매에 남은 시간을 보이고, 정산 시각이 되면 그 말 대신 단추를 띄운다", () => {
+  const book = gaekjuBook;
+  const bad = [];
+  for (const [releaseAt, now, want] of [
+    [1000, 1000, null], [1000, 2000, null], [1000 + 3 * 3600 + 5, 1000, "정산까지 3시간"],
+    [1000 + 86400 * 2, 1000, "정산까지 2일"], [1030, 1000, "정산까지 1분"],
+  ]) {
+    const got = book.releaseHint(releaseAt, now);
+    if (got !== want) bad.push(`${releaseAt - now}초 → ${got} (기대: ${want})`);
+  }
+  const src = fs.readFileSync(path.join(ROOT, "client", "src", "ui", "SellerLedgerDialog.tsx"), "utf8");
+  if (!/releaseHint\(s\.releaseAt/.test(src)) bad.push("SellerLedgerDialog 가 남은 시간을 보이지 않습니다");
   ok(bad.length === 0, bad.join("\n     "));
 });
 

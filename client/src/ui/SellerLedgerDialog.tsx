@@ -13,6 +13,7 @@ import {
 import { shortAddress } from "../wallet/wallet";
 import { giwaSepolia } from "../config/giwa";
 import { txErrorText } from "../net/txError";
+import { releaseHint } from "../ledger/escrowBook";
 
 /** 판매자 장부 — 내 노점의 온체인 판매·분쟁 목록 + 환불 */
 export default function SellerLedgerDialog() {
@@ -145,6 +146,11 @@ export default function SellerLedgerDialog() {
                 ) : (
                   <span className="coupon-actions">
                     {s.disputed && <em className="coupon-disputed">분쟁 중</em>}
+                    {releaseHint(s.releaseAt, Date.now() / 1000) && (
+                      <em className="honor-desc" title="이 시각이 지나면 에스크로 대금을 받을 수 있습니다 (구매자가 먼저 확정하면 그때 바로 정산)">
+                        {releaseHint(s.releaseAt, Date.now() / 1000)}
+                      </em>
+                    )}
                     {s.releaseAt * 1000 <= Date.now() && (
                       <button
                         className="gift-btn primary small"

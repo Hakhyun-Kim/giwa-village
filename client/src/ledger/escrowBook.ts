@@ -265,6 +265,13 @@ export function formatAge(sec: number): string {
   return `${Math.max(1, Math.floor(s / 60))}분`;
 }
 
+/** 판매 장부의 아직 정산할 수 없는 줄에 붙이는 말 — 전에는 "환불" 단추만 있어 판매자가 대금을 언제 받는지 몰랐다.
+ *  정산할 수 있게 되면(release 의 block.timestamp >= releaseAt) null — 그때는 "정산 받기" 단추가 대신 뜬다 */
+export function releaseHint(releaseAt: number, now: number): string | null {
+  if (now >= releaseAt) return null;
+  return `정산까지 ${formatAge(releaseAt - now)}`;
+}
+
 /** 예외 유형마다 — 누가 결정하고, 사용자에게 무엇을 보이며, 정책이 어디 적혀 있는가.
  *  화면과 정책 문서(guide/GAEKJU.md)가 같은 표를 읽도록 여기 한 곳에 둔다 */
 export const EXCEPTION_POLICY: Record<ExceptionKind, { title: string; owner: string; user: string; policy: string }> = {
