@@ -9,7 +9,7 @@ import {
   fetchOffersFor,
   type StallOffer,
 } from "../chain/village";
-import { useIdentity } from "../wallet/identity";
+import { isVerifiedIdentity, useIdentity } from "../wallet/identity";
 import { demoBuy } from "../demo/demo";
 import { addCoupon } from "../state/coupons";
 import { giwaSepolia } from "../config/giwa";
@@ -162,8 +162,11 @@ export default function StallDialog() {
         <div className="gift-sub">
           {ownerDojang ? (
             <span className="badge-dojang">✔ Dojang 인증 상인</span>
+          ) : isVerifiedIdentity(owner) ? (
+            <span className="badge-inline">✓ UP.ID 상인</span>
           ) : (
-            <span className="badge-inline">✓ 지갑 상인</span>
+            // ✓ 는 업비트가 확인한 사람에게만 — 이름표(Stalls.tsx)와 같은 기준. 지갑만 있는 노점에 붙이면 '인증된 가게'로 읽힌다
+            <span className="badge-inline">지갑 상인</span>
           )}{" "}
           {stall.brand ? stall.title : stall.ownerName} ·{" "}
           {ownerUpid ?? shortAddress(stall.ownerAddress)}

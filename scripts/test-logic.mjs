@@ -1255,6 +1255,18 @@ it("판매 장부 — 아직 정산할 수 없는 판매에 남은 시간을 보
   ok(bad.length === 0, bad.join("\n     "));
 });
 
+it("✓ 는 업비트가 확인한 사람에게만 — 노점 창 · 놀기 문서가 지갑만 있는 상인에게 ✓ 를 붙이지 않는다", () => {
+  const bad = [];
+  const dlg = fs.readFileSync(path.join(ROOT, "client", "src", "ui", "StallDialog.tsx"), "utf8");
+  if (/✓ 지갑 상인/.test(dlg)) bad.push("StallDialog 가 미인증 노점에 '✓ 지갑 상인'을 붙입니다");
+  if (!/isVerifiedIdentity\(owner\)/.test(dlg)) bad.push("StallDialog 가 이름표(Stalls.tsx)와 같은 isVerifiedIdentity 기준을 쓰지 않습니다");
+  for (const f of ["PLAY.md", "FEATURES.md"]) {
+    const doc = fs.readFileSync(path.join(ROOT, "guide", f), "utf8");
+    if (/연결하면[^|\n]*✓\)?가 붙는다/.test(doc) || /✓ \*지갑 상인\*/.test(doc)) bad.push(`${f} 가 지갑만 있으면 ✓ 가 붙는다고 적습니다`);
+  }
+  ok(bad.length === 0, bad.join("\n     "));
+});
+
 const txError = await import(pathToFileURL(path.join(ROOT, "client", "src", "net", "txError.ts")).href);
 
 describe("전송 실패 문구 — 창에는 viem 영어 원문 대신 사람 말");
