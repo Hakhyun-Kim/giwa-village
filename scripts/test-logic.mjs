@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { concat, hexToBytes, keccak256, numberToBytes, parseEther, stringToBytes } from "viem";
+import { concat, getAddress, hexToBytes, keccak256, numberToBytes, parseEther, stringToBytes } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { BAND, classify, decideDeterministic, enforce, floorOf } from "./lib/haggle.mjs";
 
@@ -1264,6 +1264,29 @@ it("✓ 는 업비트가 확인한 사람에게만 — 노점 창 · 놀기 문�
     const doc = fs.readFileSync(path.join(ROOT, "guide", f), "utf8");
     if (/연결하면[^|\n]*✓\)?가 붙는다/.test(doc) || /✓ \*지갑 상인\*/.test(doc)) bad.push(`${f} 가 지갑만 있으면 ✓ 가 붙는다고 적습니다`);
   }
+  ok(bad.length === 0, bad.join("\n     "));
+});
+
+const recipient = await import(pathToFileURL(path.join(ROOT, "client", "src", "chain", "recipient.ts")).href);
+
+it("쿠폰 선물의 받는 주소 — 0 주소 · 내 주소 · 체크섬이 틀린 주소를 보내기 전에 사람 말로 막는다", () => {
+  const me = "0x1f34506cda6619fc3124d68742a8fd5e7ba436e2";
+  const other = "0x534a29c47667b54eab6995517705cfbc423bb909";
+  const bad = [];
+  for (const [text, want] of [
+    ["", "적어 주세요"], ["0x123", "40자리"], ["0x0000000000000000000000000000000000000000", "0x000"],
+    [getAddress(me), "내 지갑"], [me, "내 지갑"],
+    ["0x534A29c47667b54eab6995517705cfbc423bb909", "대소문자"],
+  ]) {
+    const got = recipient.recipientError(text, me);
+    if (!got?.includes(want)) bad.push(`"${text}" → ${got} (기대: ${want})`);
+  }
+  for (const text of [other, ` ${other} `, getAddress(other)]) {
+    const got = recipient.recipientError(text, me);
+    if (got !== null) bad.push(`"${text}" → ${got} (기대: 통과)`);
+  }
+  const src = fs.readFileSync(path.join(ROOT, "client", "src", "ui", "CouponBox.tsx"), "utf8");
+  if (!/recipientError\(to, walletAddress\)/.test(src)) bad.push("CouponBox 가 보내기 전에 recipientError 를 지나지 않습니다");
   ok(bad.length === 0, bad.join("\n     "));
 });
 

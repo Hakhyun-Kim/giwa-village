@@ -9,6 +9,7 @@ import {
 } from "../chain/village";
 import { giwaSepolia } from "../config/giwa";
 import { txErrorText } from "../net/txError";
+import { recipientError } from "../chain/recipient";
 
 export default function CouponBox() {
   const open = useStore((s) => s.couponsOpen);
@@ -72,6 +73,11 @@ export default function CouponBox() {
   async function onGift(tx: string, tokenId: string) {
     if (busyTx || !walletAddress) return;
     const to = giftAddr.trim();
+    const bad = recipientError(to, walletAddress);
+    if (bad) {
+      setError(bad);
+      return;
+    }
     setBusyTx(tx);
     setError(null);
     try {
@@ -229,12 +235,15 @@ export default function CouponBox() {
                 />
                 <button
                   className="gift-btn primary small"
-                  disabled={busyTx !== null || !/^0x[0-9a-fA-F]{40}$/.test(giftAddr.trim())}
+                  disabled={busyTx !== null || recipientError(giftAddr, walletAddress) !== null}
                   onClick={() => onGift(c.tx, c.tokenId!)}
                 >
                   {busyTx === c.tx ? "전송 중…" : "보내기"}
                 </button>
               </div>
+            )}
+            {giftFor === c.tx && !c.giftedTx && giftAddr.trim() && recipientError(giftAddr, walletAddress) && (
+              <div className="gift-warn coupon-gift-warn">{recipientError(giftAddr, walletAddress)}</div>
             )}
             </div>
           ))}
