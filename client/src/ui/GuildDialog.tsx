@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useStore } from "../state/store";
 import { chainCreateGuild as createGuild, chainJoinGuild as joinGuild, chainLeaveGuild as leaveGuild } from "../chain/village";
 import { shortAddress } from "../wallet/wallet";
+import { NAME_BYTES, nameLengthError } from "../chain/textLimit";
 
 const EMBLEMS = ["🏯", "🐯", "🐉", "🌸", "⚔️", "🍶", "🎏", "🐢"];
 
@@ -32,6 +33,11 @@ export default function GuildDialog() {
     if (busy) return;
     if (!name.trim()) {
       useStore.getState().setGuildError("길드 이름을 입력하세요.");
+      return;
+    }
+    const tooLong = nameLengthError(name, NAME_BYTES.guild);
+    if (tooLong) {
+      useStore.getState().setGuildError(tooLong);
       return;
     }
     createGuild(name.trim(), emblem);

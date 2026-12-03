@@ -28,6 +28,7 @@ import { kstDate, recordDaily } from "../state/daily";
 import { txErrorText } from "../net/txError";
 import { copyText } from "./copy";
 import { parseEthInput } from "../chain/ethAmount";
+import { NAME_BYTES, nameLengthError } from "../chain/textLimit";
 
 const DEFAULT_PALETTE = [1, 3, 5, 8]; // 검정·홍·금·하늘
 
@@ -91,6 +92,11 @@ export default function WorkshopDialog() {
     if (busy) return;
     if (!name.trim()) {
       setError("문양 이름을 입력하세요.");
+      return;
+    }
+    const tooLong = nameLengthError(name, NAME_BYTES.design);
+    if (tooLong) {
+      setError(tooLong);
       return;
     }
     if (cells.every((c) => c === 0)) {

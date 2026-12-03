@@ -5,6 +5,7 @@ import { sfxStallOpen } from "../audio/sfx";
 import { track } from "../net/analytics";
 import { txErrorText } from "../net/txError";
 import { parseEthInput } from "../chain/ethAmount";
+import { NAME_BYTES, nameLengthError } from "../chain/textLimit";
 
 const PRESET_GOODS = [
   { name: "할인쿠폰", emoji: "🎫" },
@@ -56,6 +57,11 @@ export default function StallOpenDialog() {
     if (busy) return;
     if (!title.trim()) {
       setError("노점 이름을 입력하세요.");
+      return;
+    }
+    const tooLong = nameLengthError(title, NAME_BYTES.stall);
+    if (tooLong) {
+      setError(tooLong);
       return;
     }
     if (items.length === 0) {

@@ -1290,6 +1290,32 @@ it("쿠폰 선물의 받는 주소 — 0 주소 · 내 주소 · 체크섬이 �
   ok(bad.length === 0, bad.join("\n     "));
 });
 
+const textLimit = await import(pathToFileURL(path.join(ROOT, "client", "src", "chain", "textLimit.ts")).href);
+
+it("체인에 적는 이름 — 컨트랙트처럼 UTF-8 바이트로 세어, 한글 13자 문양 이름 · 이모지 길드 이름이 체인에서 되돌려지기 전에 막는다", () => {
+  const bad = [];
+  // 한도는 컨트랙트의 require 와 같아야 한다
+  const sol = (f) => fs.readFileSync(path.join(ROOT, "contracts", f), "utf8");
+  const limits = [["guild", sol("GiwaGuilds.sol"), /bytes\(name\)\.length <= (\d+)/], ["stall", sol("GiwaMarketV3.sol"), /bytes\(title\)\.length <= (\d+)/], ["design", sol("GiwaWorkshop.sol"), /bytes\(name\)\.length <= (\d+)/]];
+  for (const [key, src, re] of limits) {
+    const onChain = Number(src.match(re)?.[1]);
+    if (textLimit.NAME_BYTES[key] !== onChain) bad.push(`${key}: 화면 ${textLimit.NAME_BYTES[key]} ≠ 체인 ${onChain}`);
+  }
+  for (const [text, max, pass] of [
+    ["가".repeat(12), 36, true], ["가".repeat(13), 36, false], ["a".repeat(36), 36, true], ["a".repeat(37), 36, false],
+    ["🏯".repeat(9), 36, true], ["🏯".repeat(10), 36, false], [`  ${"가".repeat(12)}  `, 36, true], ["가".repeat(20), 60, true],
+  ]) {
+    const got = textLimit.nameLengthError(text, max);
+    if ((got === null) !== pass) bad.push(`"${text}" (${max}바이트) → ${got ?? "통과"}`);
+  }
+  if (!textLimit.nameLengthError("가".repeat(13), 36)?.includes("한글은 12자")) bad.push("넘친 이름의 안내에 한글 글자 수가 없습니다");
+  for (const [f, key] of [["GuildDialog.tsx", "guild"], ["StallOpenDialog.tsx", "stall"], ["WorkshopDialog.tsx", "design"]]) {
+    const src = fs.readFileSync(path.join(ROOT, "client", "src", "ui", f), "utf8");
+    if (!src.includes(`nameLengthError(`) || !src.includes(`NAME_BYTES.${key}`)) bad.push(`${f} 가 이름 길이를 바이트로 따지지 않습니다`);
+  }
+  ok(bad.length === 0, bad.join("\n     "));
+});
+
 const txError = await import(pathToFileURL(path.join(ROOT, "client", "src", "net", "txError.ts")).href);
 
 describe("전송 실패 문구 — 창에는 viem 영어 원문 대신 사람 말");
