@@ -15,7 +15,7 @@ import { addCoupon } from "../state/coupons";
 import { giwaSepolia } from "../config/giwa";
 import { MARKET_ADDRESS } from "../config/market";
 import { txErrorText } from "../net/txError";
-import { parseEthInput } from "../chain/ethAmount";
+import { offerAbovePrice, parseEthInput } from "../chain/ethAmount";
 
 const THEME_EMOJI: Record<string, string> = {
   pizza: "🍕",
@@ -118,8 +118,13 @@ export default function StallDialog() {
   async function onOffer(itemName: string) {
     if (busyItem || !stall) return;
     const amount = parseEthInput(offerEth);
-    if (amount.error) {
+    if (amount.error !== undefined) {
       setError(`제안가: ${amount.error}`);
+      return;
+    }
+    const above = offerAbovePrice(amount.wei, stall.items.find((i) => i.name === itemName)?.priceEth);
+    if (above) {
+      setError(above);
       return;
     }
     setBusyItem("offer");

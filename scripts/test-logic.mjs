@@ -1316,6 +1316,17 @@ it("체인에 적는 이름 — 컨트랙트처럼 UTF-8 바이트로 세어, �
   ok(bad.length === 0, bad.join("\n     "));
 });
 
+it("흥정 제안가가 정가 이상이면 흥정 대신 바로 사라고 막는다 (정가 미만 · 정가를 모를 때는 통과)", () => {
+  const bad = [];
+  for (const [offer, price, blocked] of [["0.01", "0.01", true], ["0.02", "0.01", true], ["0.009", "0.01", false], ["0.5", undefined, false]]) {
+    const got = ethAmount.offerAbovePrice(parseEther(offer), price);
+    if ((got !== null) !== blocked) bad.push(`${offer} vs ${price} → ${got ?? "통과"}`);
+  }
+  const src = fs.readFileSync(path.join(ROOT, "client", "src", "ui", "StallDialog.tsx"), "utf8");
+  if (!/offerAbovePrice\(amount\.wei/.test(src)) bad.push("StallDialog 가 제안가를 정가와 대조하지 않습니다");
+  ok(bad.length === 0, bad.join("\n     "));
+});
+
 const txError = await import(pathToFileURL(path.join(ROOT, "client", "src", "net", "txError.ts")).href);
 
 describe("전송 실패 문구 — 창에는 viem 영어 원문 대신 사람 말");

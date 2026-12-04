@@ -8,6 +8,15 @@ export type EthAmount = { wei: bigint; error?: undefined } | { wei?: undefined; 
 
 const WEI = 10n ** 18n;
 
+/** 흥정 제안가가 정가 이상이면 흥정이 아니다 — 에스크로에 정가보다 많은 돈을 묶고 상인의 답을 기다리게 된다.
+ *  그럴 땐 바로 사는 편이 낫다고 알려 준다. 정가를 모르면(읽기 실패) 막지 않는다 */
+export function offerAbovePrice(offerWei: bigint, priceEth: string | undefined): string | null {
+  if (!priceEth) return null;
+  const price = parseEthInput(priceEth);
+  if (price.wei === undefined || offerWei < price.wei) return null;
+  return `정가(${priceEth} ETH) 이상입니다 — 흥정 대신 바로 사세요.`;
+}
+
 export function parseEthInput(text: string, maxEth?: number, allowZero = false): EthAmount {
   const s = text.trim();
   if (!s) return { error: "금액을 적어 주세요." };
