@@ -27,6 +27,8 @@ export default function GiftDialog() {
     setAmount("0.005");
   }
 
+  const amountOk = parseEthInput(amount).error === undefined;
+
   async function onSend() {
     if (busy || !targetId || !target) return;
     const value = parseEthInput(amount);
@@ -37,7 +39,7 @@ export default function GiftDialog() {
     setBusy(true);
     setError(null);
     try {
-      const { tx, amountEth } = await sendGiftTx(target.address, amount);
+      const { tx, amountEth } = await sendGiftTx(target.address, amount.trim());
       demoGift(targetId, amountEth, tx);
       useStore.getState().addFeed({
         kind: "gift",
@@ -124,9 +126,10 @@ export default function GiftDialog() {
               <button
                 className="gift-btn primary"
                 onClick={onSend}
-                disabled={busy || !walletAddress}
+                disabled={busy || !walletAddress || amountOk === false}
               >
-                {busy ? "전송 중…" : `${amount} ETH 선물`}
+                {/* 칸이 비었거나 "1e-3" 처럼 틀리면 " ETH 선물" · "1e-3 ETH 선물" 같은 단추가 되지 않게 */}
+                {busy ? "전송 중…" : amountOk ? `${amount.trim()} ETH 선물` : "금액을 적어 주세요"}
               </button>
             </div>
             <div className="gift-note">GIWA Sepolia에서 실제 전송됩니다 (테스트넷)</div>

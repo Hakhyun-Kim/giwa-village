@@ -1327,6 +1327,15 @@ it("흥정 제안가가 정가 이상이면 흥정 대신 바로 사라고 막�
   ok(bad.length === 0, bad.join("\n     "));
 });
 
+it("선물 단추 — 금액이 비었거나 틀리면 \" ETH 선물\" 대신 안내를 띄우고 꺼지며, 보낼 때는 다듬은 금액을 넘긴다", () => {
+  const src = fs.readFileSync(path.join(ROOT, "client", "src", "ui", "GiftDialog.tsx"), "utf8");
+  const bad = [];
+  if (/`\$\{amount\} ETH 선물`/.test(src)) bad.push("단추 글이 다듬지 않은 칸 값을 그대로 씁니다");
+  if (!/amountOk === false/.test(src)) bad.push("틀린 금액에서도 단추가 켜져 있습니다");
+  if (!/sendGiftTx\(target\.address, amount\.trim\(\)\)/.test(src)) bad.push("보낼 때 금액을 다듬지 않습니다");
+  ok(bad.length === 0, bad.join("\n     "));
+});
+
 const txError = await import(pathToFileURL(path.join(ROOT, "client", "src", "net", "txError.ts")).href);
 
 describe("전송 실패 문구 — 창에는 viem 영어 원문 대신 사람 말");
