@@ -44,6 +44,17 @@ export default function GuildDialog() {
     setName("");
   }
 
+  // 탈퇴는 단추 한 번에 체인 전송(가스)이 나갔다 — "던전" 옆이라 잘못 누르기 쉽다. 마지막 한 사람이면 길드가 빈다는 것도 미리 알린다
+  function onLeave() {
+    if (busy || !myGuild) return;
+    const alone = myGuild.members.length <= 1;
+    const msg = alone
+      ? `${myGuild.name} 의 마지막 길드원입니다. 탈퇴하면 길드에 아무도 남지 않습니다. 탈퇴할까요?`
+      : `${myGuild.name} 에서 탈퇴할까요? 다시 들어오려면 가입을 새로 해야 합니다.`;
+    if (!window.confirm(msg)) return;
+    leaveGuild();
+  }
+
   function goDungeon() {
     close();
     useStore.getState().setDungeonOpen(true);
@@ -74,7 +85,7 @@ export default function GuildDialog() {
               ))}
             </div>
             <div className="gift-actions">
-              <button className="gift-btn" onClick={() => leaveGuild()} disabled={busy}>
+              <button className="gift-btn" onClick={onLeave} disabled={busy}>
                 {busy ? "처리 중…" : "탈퇴"}
               </button>
               <button className="gift-btn primary" onClick={goDungeon}>

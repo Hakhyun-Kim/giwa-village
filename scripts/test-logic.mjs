@@ -1336,6 +1336,16 @@ it("선물 단추 — 금액이 비었거나 틀리면 \" ETH 선물\" 대신 �
   ok(bad.length === 0, bad.join("\n     "));
 });
 
+it("길드 탈퇴는 한 번 묻고 보낸다 — 던전 단추 옆 탈퇴가 한 번 눌림에 체인 전송되지 않게", () => {
+  const src = fs.readFileSync(path.join(ROOT, "client", "src", "ui", "GuildDialog.tsx"), "utf8");
+  const bad = [];
+  if (/onClick=\{\(\) => leaveGuild\(\)\}/.test(src)) bad.push("탈퇴 단추가 묻지 않고 바로 leaveGuild 를 부릅니다");
+  const body = src.match(/function onLeave\(\)[\s\S]*?\n  \}/)?.[0] ?? "";
+  if (!/confirm\([\s\S]*leaveGuild\(\)/.test(body)) bad.push("onLeave 가 확인 뒤에 leaveGuild 를 부르지 않습니다");
+  if (!/마지막 길드원/.test(body)) bad.push("마지막 한 사람에게 길드가 빈다는 안내가 없습니다");
+  ok(bad.length === 0, bad.join("\n     "));
+});
+
 const txError = await import(pathToFileURL(path.join(ROOT, "client", "src", "net", "txError.ts")).href);
 
 describe("전송 실패 문구 — 창에는 viem 영어 원문 대신 사람 말");
