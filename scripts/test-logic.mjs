@@ -1346,6 +1346,17 @@ it("길드 탈퇴는 한 번 묻고 보낸다 — 던전 단추 옆 탈퇴가 �
   ok(bad.length === 0, bad.join("\n     "));
 });
 
+it("쿠폰 선물은 받는 주소를 보여 주고 한 번 묻는다 — 붙여 넣은 주소가 틀려도 되돌릴 수 없으므로", () => {
+  const src = fs.readFileSync(path.join(ROOT, "client", "src", "ui", "CouponBox.tsx"), "utf8");
+  const body = src.match(/async function onGift\([\s\S]*?\n  \}/)?.[0] ?? "";
+  const bad = [];
+  if (!body) bad.push("onGift 를 찾지 못했습니다");
+  if (!/confirm\([\s\S]*giftCoupon\(/.test(body)) bad.push("확인 뒤에 giftCoupon 을 부르지 않습니다");
+  if (!/confirm\(`[^`]*\$\{to\.slice/.test(body)) bad.push("확인 문구에 받는 주소가 보이지 않습니다");
+  if (!/되돌릴 수 없/.test(body)) bad.push("되돌릴 수 없다는 안내가 없습니다");
+  ok(bad.length === 0, bad.join("\n     "));
+});
+
 const txError = await import(pathToFileURL(path.join(ROOT, "client", "src", "net", "txError.ts")).href);
 
 describe("전송 실패 문구 — 창에는 viem 영어 원문 대신 사람 말");

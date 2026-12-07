@@ -78,6 +78,8 @@ export default function CouponBox() {
       setError(bad);
       return;
     }
+    // 받는 주소는 손으로 붙여 넣은 것이고 보낸 쿠폰은 되돌릴 수 없다 — 보내기 전에 주소를 한 번 보여 주고 묻는다.
+    if (!confirm(`쿠폰 1장을 ${to.slice(0, 6)}…${to.slice(-4)} 지갑으로 보낼까요? 보낸 쿠폰은 되돌릴 수 없습니다.`)) return;
     setBusyTx(tx);
     setError(null);
     try {
