@@ -1357,6 +1357,19 @@ it("쿠폰 선물은 받는 주소를 보여 주고 한 번 묻는다 — 붙여
   ok(bad.length === 0, bad.join("\n     "));
 });
 
+it("ETH 선물 · 쿠폰 선물의 전송 함수도 받는 주소를 recipientError 하나로 따진다 — 0x000…0 · 내 주소로 돈이 나가지 않게", () => {
+  const bad = [];
+  for (const [rel, fn] of [[["wallet", "wallet.ts"], "sendGiftTx"], [["chain", "gifts.ts"], "giftCoupon"]]) {
+    const src = fs.readFileSync(path.join(ROOT, "client", "src", ...rel), "utf8");
+    const body = src.match(new RegExp(`export async function ${fn}\\([\\s\\S]*?\\n\\}`))?.[0] ?? "";
+    if (!body) { bad.push(`${fn} 를 찾지 못했습니다`); continue; }
+    if (!/recipientError\(to, wc\.account\.address\)/.test(body)) bad.push(`${fn} 가 recipientError(to, 내 주소)를 부르지 않습니다`);
+    if (/\{40\}/.test(body)) bad.push(`${fn} 에 주소 정규식이 따로 남아 있습니다`);
+  }
+  ok(recipient.recipientError("0x0000000000000000000000000000000000000000") !== null, "0 주소가 통과합니다");
+  ok(bad.length === 0, bad.join("\n     "));
+});
+
 const txError = await import(pathToFileURL(path.join(ROOT, "client", "src", "net", "txError.ts")).href);
 
 describe("전송 실패 문구 — 창에는 viem 영어 원문 대신 사람 말");

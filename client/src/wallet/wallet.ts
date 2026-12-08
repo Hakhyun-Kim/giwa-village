@@ -8,6 +8,7 @@ import {
   parseEther,
   type WalletClient,
 } from "viem";
+import { recipientError } from "../chain/recipient";
 import { privateKeyToAccount } from "viem/accounts";
 import { giwaSepolia } from "../config/giwa";
 import { useStore } from "../state/store";
@@ -209,7 +210,9 @@ export async function sendGiftTx(
 ): Promise<GiftResult> {
   const wc = activeWalletClient;
   if (!wc?.account) throw new Error("지갑이 연결되어 있지 않습니다.");
-  if (!/^0x[0-9a-fA-F]{40}$/.test(to)) throw new Error("받는 주소가 올바르지 않습니다.");
+  // 받는 주소는 쿠폰 선물과 같은 규칙 하나로 따진다 — 0x000…0 으로 간 ETH 는 되찾을 수 없다.
+  const bad = recipientError(to, wc.account.address);
+  if (bad) throw new Error(bad);
 
   const value = parseEther(amountEth);
   if (value <= 0n) throw new Error("금액은 0보다 커야 합니다.");

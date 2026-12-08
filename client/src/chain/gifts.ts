@@ -7,6 +7,7 @@ import { MARKET_ADDRESS, MARKET_ABI, MARKET_DEPLOY_BLOCK } from "../config/marke
 import { useStore } from "../state/store";
 import { PURCHASED_EVENT } from "./ledger";
 import { scanLogs } from "./logs";
+import { recipientError } from "./recipient";
 
 const TRANSFER_SINGLE_EVENT = parseAbiItem(
   "event TransferSingle(address indexed operator, address indexed from, address indexed to, uint256 id, uint256 value)",
@@ -25,7 +26,8 @@ export interface ReceivedCoupon {
 export async function giftCoupon(to: string, tokenId: string): Promise<`0x${string}`> {
   const wc = activeWalletClient;
   if (!wc?.account) throw new Error("지갑이 연결되어 있지 않습니다.");
-  if (!/^0x[0-9a-fA-F]{40}$/.test(to)) throw new Error("받는 주소가 올바르지 않습니다.");
+  const bad = recipientError(to, wc.account.address);
+  if (bad) throw new Error(bad);
   const tx = await queueTx(() =>
     wc.writeContract({
       account: wc.account!,
