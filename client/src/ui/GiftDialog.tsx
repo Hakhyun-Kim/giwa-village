@@ -104,9 +104,9 @@ export default function GiftDialog() {
               <input
                 className="gift-input"
                 aria-label="선물할 금액 (ETH)"
-                type="number"
-                step="0.001"
-                min="0"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 disabled={busy}

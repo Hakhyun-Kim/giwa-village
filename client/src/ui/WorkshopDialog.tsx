@@ -258,9 +258,9 @@ export default function WorkshopDialog() {
             <div className="coupon-gift-row">
               <input
                 className="gift-input wide"
-                type="number"
-                step="0.0001"
-                min="0"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
                 aria-label="문양 판매가 (ETH)"
                 placeholder="판매가 (ETH · 0이면 무료)"
                 value={price}

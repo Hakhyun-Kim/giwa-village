@@ -1370,6 +1370,18 @@ it("ETH 선물 · 쿠폰 선물의 전송 함수도 받는 주소를 recipientEr
   ok(bad.length === 0, bad.join("\n     "));
 });
 
+it("ETH 금액 칸은 숫자 칸(type=number)이 아니라 글자 칸 + 소수 키패드 — 휠 한 번에 값이 바뀌거나 틀린 값이 빈칸으로 사라지지 않게", () => {
+  const bad = [];
+  for (const f of ["GiftDialog", "StallDialog", "StallOpenDialog", "WorkshopDialog"]) {
+    const src = fs.readFileSync(path.join(ROOT, "client", "src", "ui", `${f}.tsx`), "utf8");
+    if (/type="number"/.test(src)) bad.push(`${f}: type="number" 가 남아 있습니다`);
+    const inputs = [...src.matchAll(/<input[\s\S]*?\/>/g)].map((m) => m[0]).filter((t) => /ETH/.test(t));
+    if (inputs.length === 0) bad.push(`${f}: ETH 금액 칸을 찾지 못했습니다`);
+    for (const t of inputs) if (!/inputMode="decimal"/.test(t)) bad.push(`${f}: 금액 칸에 inputMode="decimal" 이 없습니다`);
+  }
+  ok(bad.length === 0, bad.join("\n     "));
+});
+
 const txError = await import(pathToFileURL(path.join(ROOT, "client", "src", "net", "txError.ts")).href);
 
 describe("전송 실패 문구 — 창에는 viem 영어 원문 대신 사람 말");

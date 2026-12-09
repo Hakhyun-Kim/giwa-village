@@ -116,9 +116,9 @@ export default function StallOpenDialog() {
                   <input
                     className="stall-good-price"
                     aria-label={`${g.name} 가격 (ETH)`}
-                    type="number"
-                    step="0.001"
-                    min="0"
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
                     value={sel.priceEth}
                     onChange={(e) => setPrice(g.name, e.target.value)}
                   />

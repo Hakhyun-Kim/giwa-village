@@ -217,9 +217,9 @@ export default function StallDialog() {
           <div className="coupon-gift-row">
             <input
               className="gift-input wide"
-              type="number"
-              step="0.0001"
-              min="0"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
               aria-label="흥정 제안가 (ETH)"
               placeholder="제안가 (ETH)"
               value={offerEth}
