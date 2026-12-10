@@ -1382,6 +1382,17 @@ it("ETH 금액 칸은 숫자 칸(type=number)이 아니라 글자 칸 + 소수 �
   ok(bad.length === 0, bad.join("\n     "));
 });
 
+it("원정 입장 코드 칸에서 Enter 로도 합류한다 — 단추와 같은 조건 하나(canJoin)로, 한글 조합 중 Enter 는 빼고", () => {
+  const src = fs.readFileSync(path.join(ROOT, "client", "src", "ui", "WorldHud.tsx"), "utf8");
+  const input = src.match(/<input aria-label="원정 입장 코드"[^\n]*\/>/)?.[0] ?? "";
+  const bad = [];
+  if (!input) bad.push("입장 코드 칸을 찾지 못했습니다");
+  if (!/onKeyDown=\{[^}]*"Enter"[^}]*isComposing[^}]*canJoin[^}]*enterExpedition\(code\)/.test(input)) bad.push("Enter 가 canJoin 을 보고 enterExpedition(code) 를 부르지 않습니다");
+  if (!/<button disabled=\{!canJoin\} onClick=\{\(\)=>void enterExpedition\(code\)\}>동료에게 합류/.test(src)) bad.push("합류 단추가 같은 canJoin 을 쓰지 않습니다");
+  if (!/const canJoin=near&&!!code\.trim\(\)&&!offline&&!world\.entering;/.test(src)) bad.push("canJoin 조건이 달라졌습니다");
+  ok(bad.length === 0, bad.join("\n     "));
+});
+
 const txError = await import(pathToFileURL(path.join(ROOT, "client", "src", "net", "txError.ts")).href);
 
 describe("전송 실패 문구 — 창에는 viem 영어 원문 대신 사람 말");

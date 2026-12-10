@@ -19,6 +19,7 @@ export default function WorldHud() {
   const near=Math.hypot(localPos.x-CAVE_GATE.x,localPos.z-CAVE_GATE.z)<5;
   const range=!!me&&!!snap?.enemies.some(e=>e.hp>0&&Math.hypot(e.x-me.x,e.z-me.z)<=ATTACK_RANGE);
   const offline=world.server!=="online";
+  const canJoin=near&&!!code.trim()&&!offline&&!world.entering;
   const finished=snap?.phase==="victory"||snap?.phase==="defeat";
   const skillLeft=me&&snap?Math.max(0,Math.ceil((me.skillAt-snap.now)/1000)):0;
   if(showcasing)return null;
@@ -42,8 +43,9 @@ export default function WorldHud() {
         :<><small>솔바람 산채 · 1–4인 + 교관 다솔</small><h2>함께 들어갈까요?</h2><p>혼자 시작해도 다솔이 도와줍니다. 새 원정을 만들고 입장 코드를 동료에게 알려주세요.</p></>}
       {!near&&<button onClick={()=>{fieldWalk.active=true;}}>다솔 따라 산채 입구로</button>}
       <div className="world-entry-actions"><button disabled={!near||world.entering} onClick={()=>void enterExpedition()}>{world.entering?"입장 준비 중…":offline?"혼자 연습 시작":"새 원정 시작"}</button>
-      <input aria-label="원정 입장 코드" placeholder="동료의 입장 코드" maxLength={24} value={code} disabled={offline} onChange={e=>setCode(e.target.value)}/>
-      <button disabled={!near||!code.trim()||offline||world.entering} onClick={()=>void enterExpedition(code)}>동료에게 합류</button></div>
+      {/* 코드를 붙여 넣고 Enter 로도 합류한다 — 단추와 같은 조건(입구 · 코드 · 서버 · 입장 중 아님)일 때만 */}
+      <input aria-label="원정 입장 코드" placeholder="동료의 입장 코드" maxLength={24} value={code} disabled={offline} onChange={e=>setCode(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.nativeEvent.isComposing&&canJoin)void enterExpedition(code);}}/>
+      <button disabled={!canJoin} onClick={()=>void enterExpedition(code)}>동료에게 합류</button></div>
       <p className="world-fine">{!near?"길을 따라 북쪽 산채 입구까지 이동하세요.":TOUCH?"입구 도착 · 위 단추로 시작하세요.":offline?"입구 도착 · F 키로도 혼자 연습을 시작할 수 있어요.":"입구 도착 · F 키로도 새 원정을 시작할 수 있어요."}{offline&&" 동료와 합류하려면 실시간 서버가 연결되어야 해요."}</p>
       <small>전투 체험은 가스 0 · 전투 점수와 체력은 이번 원정에서만 유지됩니다.</small>
     </section>:<>
