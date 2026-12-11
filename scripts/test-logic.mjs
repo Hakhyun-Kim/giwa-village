@@ -1393,6 +1393,17 @@ it("원정 입장 코드 칸에서 Enter 로도 합류한다 — 단추와 같�
   ok(bad.length === 0, bad.join("\n     "));
 });
 
+it("입장 코드 · 지갑 주소 칸은 휴대폰 자동 대문자 · 자동 고침을 끈다 — 대소문자를 가리는 값이 조용히 바뀌지 않게", () => {
+  const bad = [];
+  for (const [f, label] of [["WorldHud", "원정 입장 코드"], ["CouponBox", "쿠폰을 받을 지갑 주소"]]) {
+    const src = fs.readFileSync(path.join(ROOT, "client", "src", "ui", `${f}.tsx`), "utf8");
+    const input = [...src.matchAll(/<input[\s\S]*?\/>/g)].map((m) => m[0]).find((t) => t.includes(`aria-label="${label}"`));
+    if (!input) { bad.push(`${f}: "${label}" 칸을 찾지 못했습니다`); continue; }
+    for (const attr of ['autoCapitalize="off"', 'autoCorrect="off"', "spellCheck={false}"]) if (!input.includes(attr)) bad.push(`${f}: ${attr} 이 없습니다`);
+  }
+  ok(bad.length === 0, bad.join("\n     "));
+});
+
 const txError = await import(pathToFileURL(path.join(ROOT, "client", "src", "net", "txError.ts")).href);
 
 describe("전송 실패 문구 — 창에는 viem 영어 원문 대신 사람 말");

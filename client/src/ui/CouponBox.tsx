@@ -231,6 +231,10 @@ export default function CouponBox() {
                 <input
                   className="gift-input wide"
                   aria-label="쿠폰을 받을 지갑 주소"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  autoComplete="off"
+                  spellCheck={false}
                 placeholder="받는 지갑 주소 (0x…)"
                   value={giftAddr}
                   onChange={(e) => setGiftAddr(e.target.value)}
