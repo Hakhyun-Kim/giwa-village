@@ -478,6 +478,9 @@ try {
   must(behind === emoteBefore && emoteAfter > emoteBefore, `창이 떠 있으면 E 가 창 뒤로 새지 않고, 닫으면 다시 인사한다 (창 뒤 ${behind !== emoteBefore ? "샘" : "막힘"} · 닫은 뒤 ${emoteAfter > emoteBefore ? "인사" : "없음"})`);
 
   // Ctrl · ⌘ 를 쥔 키는 브라우저의 단축키다 — 인사 · 걸음이 마을로 새지 않는다
+  // 바로 위에서 낸 인사는 2.4초 뒤 저절로 지워진다. 느린 CI 에서는 그 지움이 아래 두 번의
+  // 읽기 사이에 끼어 "인사 샘"으로 잘못 실패했다(2026-12-09) — 먼저 인사가 지워지길 기다린다.
+  await page.waitForFunction(() => { const s = window.__giwa.state(); return !s.emotes[s.selfId]; }, null, { timeout: 5000 }).catch(() => {});
   const emoteCtrl = await emoteAt();
   await page.keyboard.press("Control+KeyE");
   await page.keyboard.press("Meta+KeyE");
